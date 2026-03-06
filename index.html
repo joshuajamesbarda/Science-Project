@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Master: 12-Slide Challenge</title>
+    <style>
+        :root { --primary: #6c5ce7; --secondary: #a29bfe; --accent: #00cec9; --bg: #0f0c29; --glass: rgba(255, 255, 255, 0.1); }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0f0c29, #24243e); color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; overflow: hidden; }
+        
+        #score-board { margin-top: 15px; padding: 10px 30px; background: var(--glass); border-radius: 50px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); font-size: 1.1rem; }
+        
+        #container { width: 900px; height: 600px; background: var(--glass); backdrop-filter: blur(15px); border-radius: 20px; margin-top: 20px; position: relative; padding: 40px; box-sizing: border-box; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+
+        .slide { display: none; height: 100%; animation: slideIn 0.4s ease-out; }
+        .active { display: flex; flex-direction: column; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        h2 { color: var(--accent); margin: 0 0 15px 0; font-size: 1.8rem; }
+        p { line-height: 1.6; font-size: 1.1rem; }
+
+        /* Animation Demo */
+        #demo-box { width: 100%; height: 120px; background: rgba(0,0,0,0.3); border-radius: 15px; position: relative; margin: 15px 0; border-bottom: 3px solid var(--accent); }
+        #ball { width: 30px; height: 30px; background: radial-gradient(circle, #ff7675, #d63031); border-radius: 50%; position: absolute; bottom: 0; left: 0; }
+
+        /* Quiz UI */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .quiz-btn { padding: 15px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .quiz-btn:hover { background: var(--primary); }
+        .feedback { margin-top: 15px; font-weight: bold; height: 25px; }
+
+        /* Game Canvas */
+        #game-canvas { width: 100%; height: 200px; background: rgba(0,0,0,0.3); position: relative; border-radius: 10px; overflow: hidden; }
+
+        .nav { position: absolute; bottom: 30px; right: 40px; display: flex; gap: 10px; }
+        .nav button { padding: 10px 25px; border: none; border-radius: 8px; background: var(--primary); color: white; cursor: pointer; }
+        .nav button:disabled { background: #444; opacity: 0.5; }
+        
+        .progress-bar { position: absolute; top: 0; left: 0; height: 5px; background: var(--accent); transition: 0.3s; border-radius: 20px 20px 0 0; }
+    </style>
+</head>
+<body>
+
+<div id="score-board">Score: <span id="score">0</span> | Slide: <span id="slide-num">1</span>/12</div>
+
+<div id="container">
+    <div id="progress" class="progress-bar" style="width: 8.33%"></div>
+
+    <div class="slide active">
+        <h2>Slide 1: What is Energy?</h2>
+        <p>Energy is the ability to do work. In physics, we focus on two main types:</p>
+        <ul>
+            <li><strong>Potential Energy (PE):</strong> Energy stored due to an object's position or state.</li>
+            <li><strong>Kinetic Energy (KE):</strong> Energy of motion.</li>
+        </ul>
+        <p>The total mechanical energy is $ME = PE + KE$.</p>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 2: Energy Exchange Demo</h2>
+        <p>Watch how PE turns into KE as the ball moves. Click "Launch" to start.</p>
+        <div id="demo-box"><div id="ball"></div></div>
+        <div style="display: flex; justify-content: space-around; font-family: monospace;">
+            <div id="pe-stat">Potential: 100%</div>
+            <div id="ke-stat">Kinetic: 0%</div>
+        </div>
+        <button class="quiz-btn" onclick="runDemo()" style="margin-top:15px">Launch Simulation</button>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 3: True or False?</h2>
+        <p>An object that is at rest can still have energy.</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">True (Potential Energy)</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">False</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 4: Gravity Check</h2>
+        <p>If you lift a 2kg box higher, what happens to its Potential Energy?</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">It Increases</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">It Decreases</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">It Stays the same</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">It turns into heat</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 5: Kinetic Reflex Game</h2>
+        <p>Click the items that represent **KINETIC** energy as they fall! (+5 pts each)</p>
+        <div id="game-canvas"></div>
+        <button class="quiz-btn" onclick="startCatchGame(this)" style="margin-top:10px">Start Game</button>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 6: Speed vs Mass</h2>
+        <p>Which factor has a greater impact on Kinetic Energy ($KE = \frac{1}{2}mv^2$)?</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Mass ($m$)</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">Velocity ($v$)</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 7: The Archery Puzzle</h2>
+        <p>A pulled back bowstring has what kind of energy?</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Kinetic Energy</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">Elastic Potential Energy</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Chemical Energy</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Thermal Energy</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 8: Law of Conservation</h2>
+        <p>"Energy cannot be created or destroyed, only transformed." If a ball has 100J of PE at the top, how much KE will it have at the very bottom (ignoring friction)?</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">50 Joules</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 15)">100 Joules</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">0 Joules</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">200 Joules</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 9: Hidden Potential</h2>
+        <p>Is the energy stored in a battery considered Kinetic or Potential?</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">Potential (Chemical)</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Kinetic (Electrical flow)</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 10: Roller Coaster Peak</h2>
+        <p>At the very top of the highest loop, a coaster has...</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">Maximum Potential Energy</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Maximum Kinetic Energy</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 11: Scientific Units</h2>
+        <p>What is the standard unit of measurement for Energy?</p>
+        <div class="options-grid">
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Newtons (N)</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Watts (W)</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, true, 10)">Joules (J)</button>
+            <button class="quiz-btn" onclick="checkAnswer(this, false, 0)">Amps (A)</button>
+        </div>
+        <div class="feedback"></div>
+    </div>
+
+    <div class="slide">
+        <h2>Slide 12: Energy Master Status</h2>
+        <p>Congratulations! You've completed the challenge.</p>
+        <h1 id="final-score-display" style="color: var(--accent); text-align: center;">0</h1>
+        <p style="text-align: center;">Can you explain to someone else how energy transforms now?</p>
+        <button class="quiz-btn" onclick="location.reload()">Restart Quiz</button>
+    </div>
+
+    <div class="nav">
+        <button id="prev" onclick="changeSlide(-1)">Previous</button>
+        <button id="next" onclick="changeSlide(1)">Next</button>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    let totalScore = 0;
+    const slides = document.querySelectorAll('.slide');
+    
+    function changeSlide(n) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide += n;
+        if (currentSlide < 0) currentSlide = 0;
+        if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+        slides[currentSlide].classList.add('active');
+        
+        // Update UI
+        document.getElementById('slide-num').innerText = currentSlide + 1;
+        document.getElementById('progress').style.width = ((currentSlide + 1) / 12 * 100) + "%";
+        
+        if(currentSlide === 11) {
+            document.getElementById('final-score-display').innerText = "Final Score: " + totalScore;
+        }
+    }
+
+    function checkAnswer(btn, isCorrect, points) {
+        const feedback = slides[currentSlide].querySelector('.feedback');
+        if (isCorrect) {
+            feedback.innerText = "✅ Correct! +" + points + " points";
+            feedback.style.color = "#00cec9";
+            totalScore += points;
+            document.getElementById('score').innerText = totalScore;
+        } else {
+            feedback.innerText = "❌ Incorrect. Try the next slide!";
+            feedback.style.color = "#ff7675";
+        }
+        // Disable buttons on this slide
+        const btns = slides[currentSlide].querySelectorAll('.quiz-btn');
+        btns.forEach(b => b.disabled = true);
+    }
+
+    function runDemo() {
+        const ball = document.getElementById('ball');
+        const peS = document.getElementById('pe-stat');
+        const keS = document.getElementById('ke-stat');
+        let pos = 0;
+        let int = setInterval(() => {
+            pos += 6;
+            ball.style.left = pos + 'px';
+            let height = Math.abs(Math.sin(pos/100) * 80);
+            ball.style.bottom = height + 'px';
+            peS.innerText = "Potential: " + Math.floor(height) + "%";
+            keS.innerText = "Kinetic: " + (100 - Math.floor(height)) + "%";
+            if(pos > 800) { clearInterval(int); totalScore += 5; document.getElementById('score').innerText = totalScore; }
+        }, 20);
+    }
+
+    function startCatchGame(btn) {
+        btn.disabled = true;
+        const canvas = document.getElementById('game-canvas');
+        let count = 0;
+        let gameInt = setInterval(() => {
+            const item = document.createElement('div');
+            const isKinetic = Math.random() > 0.5;
+            item.style.position = "absolute";
+            item.style.padding = "5px 10px";
+            item.style.background = isKinetic ? "var(--accent)" : "var(--primary)";
+            item.style.borderRadius = "5px";
+            item.style.cursor = "pointer";
+            item.style.left = Math.random() * 80 + "%";
+            item.style.top = "0px";
+            item.innerText = isKinetic ? "Moving" : "Stored";
+            canvas.appendChild(item);
+
+            let fall = 0;
+            let fallInt = setInterval(() => {
+                fall += 2;
+                item.style.top = fall + "px";
+                if(fall > 180) { clearInterval(fallInt); item.remove(); }
+            }, 20);
+
+            item.onclick = () => {
+                if(isKinetic) { totalScore += 5; } else { totalScore -= 2; }
+                document.getElementById('score').innerText = totalScore;
+                item.remove();
+            };
+
+            count++;
+            if(count > 10) clearInterval(gameInt);
+        }, 800);
+    }
+</script>
+</body>
+</html>
